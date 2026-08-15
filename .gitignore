@@ -1,0 +1,23 @@
+/.venv
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+.DS_Store
+.pytest_cache/
+.vscode/
+.idea/
+index_out.html
+*.executed.ipynb
+3_chatbot.txt
+*.log# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv

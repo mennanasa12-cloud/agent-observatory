@@ -1,0 +1,3553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Agentic AI | Behind the Scenes Studio</title>
+
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f6ff',
+              100: '#e0edff',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            },
+
+            dark: {
+              bg: '#0b0f19',
+              card: '#111827',
+              border: '#1f2937',
+              hover: '#374151',
+            }
+          },
+
+          animation: {
+            'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+
+            'glow':
+              'glow 1.5s ease-in-out infinite alternate',
+
+            'node-pulse':
+              'nodePulse 1.2s ease-in-out infinite',
+
+            'slide-in':
+              'slideIn 0.3s ease-out',
+
+            'fade-in':
+              'fadeIn 0.4s ease-out',
+          },
+
+          keyframes: {
+
+            glow: {
+              '0%': {
+                boxShadow: '0 0 5px rgba(59,130,246,0.5)'
+              },
+
+              '100%': {
+                boxShadow: '0 0 20px rgba(59,130,246,0.9)'
+              }
+            },
+
+            nodePulse: {
+              '0%, 100%': {
+                boxShadow: '0 0 5px rgba(59,130,246,0.3)'
+              },
+
+              '50%': {
+                boxShadow: '0 0 25px rgba(59,130,246,0.8)'
+              }
+            },
+
+            slideIn: {
+              '0%': {
+                opacity: '0',
+                transform: 'translateY(10px)'
+              },
+
+              '100%': {
+                opacity: '1',
+                transform: 'translateY(0)'
+              }
+            },
+
+            fadeIn: {
+              '0%': {
+                opacity: '0'
+              },
+
+              '100%': {
+                opacity: '1'
+              }
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+
+    /* ================================
+       GLOBAL
+    ================================= */
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    /* ================================
+       SCROLLBAR
+    ================================= */
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0b0f19;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #1f2937;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #374151;
+    }
+
+    /* ================================
+       JSON SYNTAX
+    ================================= */
+
+    .json-key {
+      color: #93c5fd;
+    }
+
+    .json-string {
+      color: #86efac;
+    }
+
+    .json-number {
+      color: #fde047;
+    }
+
+    .json-boolean {
+      color: #f472b6;
+    }
+
+    .json-null {
+      color: #c084fc;
+    }
+
+    /* ================================
+       GRAPH
+    ================================= */
+
+    #graph-canvas {
+      pointer-events: none;
+    }
+
+    .graph-node {
+      transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease,
+        background-color 0.3s ease;
+    }
+
+    .graph-node.active {
+      border-color: #3b82f6 !important;
+
+      box-shadow:
+        0 0 8px rgba(59,130,246,0.5),
+        0 0 25px rgba(59,130,246,0.25);
+
+      transform: scale(1.06);
+    }
+
+    .graph-node.completed {
+      border-color: #10b981 !important;
+    }
+
+    /* ================================
+       TIMELINE EVENT
+    ================================= */
+
+    .timeline-card {
+      animation: slideIn 0.3s ease-out;
+    }
+
+    /* ================================
+       MOBILE
+    ================================= */
+
+    @media (max-width: 1024px) {
+
+      #backstage-section {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: min(520px, 100%);
+      }
+
+    }
+
+  </style>
+</head>
+
+
+<body
+  class="bg-dark-bg text-slate-200 font-sans h-screen flex flex-col overflow-hidden antialiased"
+>
+
+
+<!-- ============================================================
+     HEADER
+============================================================= -->
+
+<header
+  class="
+    h-14
+    shrink-0
+    border-b
+    border-dark-border
+    bg-dark-card/80
+    backdrop-blur
+    px-4
+    flex
+    items-center
+    justify-between
+    z-30
+  "
+>
+
+  <!-- Logo -->
+
+  <div class="flex items-center gap-3">
+
+    <div
+      class="
+        p-2
+        bg-brand-600/20
+        text-brand-500
+        rounded-lg
+        border
+        border-brand-500/30
+      "
+    >
+      <i
+        data-lucide="bot"
+        class="w-5 h-5"
+      ></i>
+    </div>
+
+
+    <div>
+
+      <h1
+        class="
+          text-sm
+          font-semibold
+          text-slate-100
+          flex
+          items-center
+          gap-2
+        "
+      >
+
+        Agentic AI Assistant
+
+        <span
+          class="
+            text-[10px]
+            bg-brand-500/20
+            text-brand-400
+            px-2
+            py-0.5
+            rounded-full
+            border
+            border-brand-500/30
+          "
+        >
+          v2.4-LangGraph
+        </span>
+
+      </h1>
+
+
+      <p class="text-xs text-slate-400">
+        Autonomous Tool-Calling Observability Platform
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- Header Controls -->
+
+  <div class="flex items-center gap-3">
+
+    <!-- Educational Mode -->
+
+    <label
+      class="
+        flex
+        items-center
+        cursor-pointer
+        text-xs
+        text-slate-400
+        hover:text-slate-200
+        transition
+      "
+    >
+
+      <input
+        type="checkbox"
+        id="edu-toggle"
+        class="sr-only peer"
+        checked
+      >
+
+      <div
+        class="
+          w-8
+          h-4
+          bg-slate-700
+          rounded-full
+          relative
+          peer-checked:bg-brand-600
+
+          after:content-['']
+          after:absolute
+          after:top-[2px]
+          after:left-[2px]
+          after:bg-white
+          after:border
+          after:border-slate-300
+          after:rounded-full
+          after:h-3
+          after:w-3
+          after:transition-all
+
+          peer-checked:after:translate-x-full
+        "
+      ></div>
+
+      <span class="ml-2 font-medium">
+        Explain Execution
+      </span>
+
+    </label>
+
+
+    <div class="h-4 w-px bg-dark-border"></div>
+
+
+    <!-- Backstage Toggle -->
+
+    <button
+      id="toggle-backstage-btn"
+      class="
+        flex
+        items-center
+        gap-1.5
+        text-xs
+        bg-slate-800
+        hover:bg-slate-700
+        border
+        border-slate-700
+        text-slate-200
+        px-3
+        py-1.5
+        rounded-md
+        transition
+      "
+    >
+
+      <i
+        data-lucide="activity"
+        class="w-4 h-4 text-brand-400"
+      ></i>
+
+      <span class="hidden sm:inline">
+        Behind the Scenes
+      </span>
+
+    </button>
+
+  </div>
+
+</header>
+
+
+
+<!-- ============================================================
+     MAIN WORKSPACE
+============================================================= -->
+
+<div class="flex-1 flex overflow-hidden relative">
+
+
+  <!-- ==========================================================
+       CHAT
+  =========================================================== -->
+
+  <section
+    id="chat-section"
+    class="
+      flex-1
+      min-w-0
+      flex
+      flex-col
+      bg-dark-bg
+      border-r
+      border-dark-border
+    "
+  >
+
+
+    <!-- Chat Sub Header -->
+
+    <div
+      class="
+        px-6
+        py-3
+        border-b
+        border-dark-border/50
+        bg-slate-900/30
+        flex
+        items-center
+        justify-between
+      "
+    >
+
+      <div class="flex items-center gap-2">
+
+        <span
+          class="
+            w-2
+            h-2
+            rounded-full
+            bg-emerald-500
+            animate-pulse
+          "
+        ></span>
+
+        <span class="text-xs font-medium text-slate-300">
+          Agent Status: Active
+        </span>
+
+      </div>
+
+
+      <div
+        class="
+          hidden
+          md:flex
+          items-center
+          gap-2
+          text-xs
+          text-slate-500
+        "
+      >
+
+        <i
+          data-lucide="wrench"
+          class="w-3.5 h-3.5"
+        ></i>
+
+        <span>
+          Tools: Weather, Calculator, Stocks, Search
+        </span>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Chat Messages -->
+
+    <div
+      id="chat-messages"
+      class="
+        flex-1
+        overflow-y-auto
+        p-6
+        space-y-4
+      "
+    >
+
+
+      <!-- Welcome -->
+
+      <div class="flex items-start gap-3 max-w-2xl">
+
+        <div
+          class="
+            w-8
+            h-8
+            rounded-lg
+            bg-brand-600/20
+            border
+            border-brand-500/30
+            flex
+            items-center
+            justify-center
+            text-brand-400
+            shrink-0
+          "
+        >
+
+          <i
+            data-lucide="bot"
+            class="w-4 h-4"
+          ></i>
+
+        </div>
+
+
+        <div
+          class="
+            bg-dark-card
+            border
+            border-dark-border
+            rounded-2xl
+            rounded-tl-none
+            p-4
+            text-sm
+            text-slate-300
+            shadow-sm
+            leading-relaxed
+          "
+        >
+
+          <p>
+            Hello! I am your AI Agent equipped with external
+            tool capabilities.
+          </p>
+
+          <p class="mt-2 text-slate-400">
+            Ask me something and watch the Agent's execution
+            process in real-time.
+          </p>
+
+
+          <!-- Quick prompts -->
+
+          <div class="mt-4 flex flex-wrap gap-2">
+
+            <button
+              onclick="sendQuickPrompt('What is the weather in Cairo?')"
+              class="
+                text-xs
+                bg-slate-800/80
+                hover:bg-slate-700
+                border
+                border-slate-700/60
+                text-slate-300
+                px-2.5
+                py-1
+                rounded-full
+                transition
+              "
+            >
+              🌧️ Weather in Cairo
+            </button>
+
+
+            <button
+              onclick="sendQuickPrompt('Calculate 250 * 17')"
+              class="
+                text-xs
+                bg-slate-800/80
+                hover:bg-slate-700
+                border
+                border-slate-700/60
+                text-slate-300
+                px-2.5
+                py-1
+                rounded-full
+                transition
+              "
+            >
+              🧮 250 × 17
+            </button>
+
+
+            <button
+              onclick="sendQuickPrompt('What is Apple stock price?')"
+              class="
+                text-xs
+                bg-slate-800/80
+                hover:bg-slate-700
+                border
+                border-slate-700/60
+                text-slate-300
+                px-2.5
+                py-1
+                rounded-full
+                transition
+              "
+            >
+              📈 Apple Stock
+            </button>
+
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Chat Input -->
+
+    <div
+      class="
+        p-4
+        border-t
+        border-dark-border
+        bg-dark-card/40
+      "
+    >
+
+      <form
+        id="chat-form"
+        class="
+          relative
+          flex
+          items-center
+          bg-dark-card
+          border
+          border-dark-border
+          rounded-xl
+          focus-within:border-brand-500/60
+          transition
+          shadow-inner
+        "
+      >
+
+        <button
+          type="button"
+          class="
+            p-3
+            text-slate-500
+            hover:text-slate-300
+          "
+          title="Attach context"
+        >
+
+          <i
+            data-lucide="paperclip"
+            class="w-4 h-4"
+          ></i>
+
+        </button>
+
+
+        <input
+          id="chat-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Ask anything..."
+          class="
+            w-full
+            bg-transparent
+            text-sm
+            text-slate-100
+            placeholder-slate-500
+            focus:outline-none
+            py-3
+            pr-12
+          "
+        >
+
+
+        <button
+          type="submit"
+          id="send-btn"
+          class="
+            absolute
+            right-2
+            p-2
+            bg-brand-600
+            hover:bg-brand-500
+            text-white
+            rounded-lg
+            transition
+            disabled:opacity-50
+            disabled:cursor-not-allowed
+          "
+        >
+
+          <i
+            data-lucide="send"
+            class="w-4 h-4"
+          ></i>
+
+        </button>
+
+      </form>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- ==========================================================
+       BACKSTAGE
+  =========================================================== -->
+
+  <section
+    id="backstage-section"
+    class="
+      w-[480px]
+      lg:w-[520px]
+      bg-dark-card
+      border-l
+      border-dark-border
+      flex
+      flex-col
+      h-full
+      absolute
+      right-0
+      top-0
+      bottom-0
+      z-20
+      shadow-2xl
+      lg:relative
+      lg:shadow-none
+
+      translate-x-full
+      lg:translate-x-0
+
+      transition-transform
+      duration-300
+    "
+  >
+
+
+    <!-- Backstage Header -->
+
+    <div
+      class="
+        p-3.5
+        border-b
+        border-dark-border
+        flex
+        items-center
+        justify-between
+        bg-slate-900/40
+        shrink-0
+      "
+    >
+
+      <div class="flex items-center gap-2">
+
+        <i
+          data-lucide="cpu"
+          class="w-4 h-4 text-brand-400"
+        ></i>
+
+
+        <h2
+          class="
+            text-xs
+            font-semibold
+            uppercase
+            tracking-wider
+            text-slate-300
+          "
+        >
+          Behind The Scenes
+        </h2>
+
+
+        <div
+          id="status-badge"
+          class="
+            flex
+            items-center
+            gap-1.5
+            px-2
+            py-0.5
+            rounded-full
+            text-[11px]
+            font-medium
+            bg-slate-800
+            text-slate-400
+            border
+            border-slate-700
+          "
+        >
+
+          <span
+            class="
+              w-1.5
+              h-1.5
+              rounded-full
+              bg-slate-500
+            "
+          ></span>
+
+          <span>
+            Idle
+          </span>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- View Switcher -->
+
+      <div
+        class="
+          flex
+          bg-slate-900
+          p-0.5
+          rounded-lg
+          border
+          border-slate-800
+        "
+      >
+
+        <button
+          id="view-timeline-btn"
+          class="
+            px-2.5
+            py-1
+            rounded-md
+            text-xs
+            font-medium
+            bg-brand-600
+            text-white
+          "
+        >
+          Timeline
+        </button>
+
+
+        <button
+          id="view-graph-btn"
+          class="
+            px-2.5
+            py-1
+            rounded-md
+            text-xs
+            font-medium
+            text-slate-400
+            hover:text-slate-200
+          "
+        >
+          Graph
+        </button>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ========================================================
+         VISUAL WORKSPACE
+    ========================================================= -->
+
+    <div
+      id="backstage-content"
+      class="
+        flex-1
+        overflow-y-auto
+        p-4
+        relative
+      "
+    >
+
+
+      <!-- ======================================================
+           TIMELINE
+      ======================================================= -->
+
+      <div
+        id="timeline-view"
+        class="space-y-4 relative"
+      >
+
+        <!-- Vertical line -->
+
+        <div
+          class="
+            absolute
+            left-6
+            top-3
+            bottom-3
+            w-0.5
+            bg-slate-800
+          "
+        ></div>
+
+
+        <div
+          id="timeline-events"
+          class="
+            space-y-4
+            relative
+            z-10
+          "
+        >
+
+          <div
+            class="
+              text-center
+              py-12
+              text-slate-500
+              text-xs
+              italic
+            "
+          >
+            Send a message to visualize the
+            LangGraph execution flow live.
+          </div>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- ======================================================
+           GRAPH
+      ======================================================= -->
+
+      <div
+        id="graph-view"
+        class="
+          hidden
+          min-h-full
+          relative
+          flex
+          flex-col
+          items-center
+          py-8
+          gap-10
+        "
+      >
+
+        <canvas
+          id="graph-canvas"
+          class="
+            absolute
+            inset-0
+            w-full
+            h-full
+            z-0
+          "
+        ></canvas>
+
+
+        <!-- START -->
+
+        <div
+          id="node-START"
+          class="
+            graph-node
+            z-10
+            bg-slate-800
+            border
+            border-slate-700
+            text-slate-300
+            px-4
+            py-1.5
+            rounded-full
+            text-xs
+            font-mono
+          "
+        >
+          __START__
+        </div>
+
+
+        <!-- AGENT -->
+
+        <div
+          id="node-AGENT"
+          class="
+            graph-node
+            z-10
+            bg-dark-bg
+            border
+            border-slate-700
+            text-slate-300
+            px-6
+            py-3
+            rounded-xl
+            text-xs
+            font-mono
+            text-center
+            w-48
+            shadow-lg
+          "
+        >
+
+          <div class="text-brand-400 font-semibold mb-0.5">
+            AGENT
+          </div>
+
+          <div class="text-[10px] text-slate-500">
+            LLM Decision Engine
+          </div>
+
+        </div>
+
+
+        <!-- DECISION -->
+
+        <div
+          id="node-DECISION"
+          class="
+            graph-node
+            z-10
+            bg-dark-bg
+            border
+            border-dashed
+            border-slate-700
+            text-slate-300
+            px-5
+            py-2
+            rounded-lg
+            text-xs
+            font-mono
+            text-center
+          "
+        >
+
+          <span class="text-amber-400">
+            Router / Conditional
+          </span>
+
+        </div>
+
+
+        <!-- TOOL -->
+
+        <div
+          id="node-TOOL"
+          class="
+            graph-node
+            z-10
+            bg-dark-bg
+            border
+            border-slate-700
+            text-slate-300
+            px-6
+            py-3
+            rounded-xl
+            text-xs
+            font-mono
+            text-center
+            w-48
+            shadow-lg
+          "
+        >
+
+          <div class="text-purple-400 font-semibold mb-0.5">
+            TOOL_CALL
+          </div>
+
+          <div class="text-[10px] text-slate-500">
+            External Execution Node
+          </div>
+
+        </div>
+
+
+        <!-- END -->
+
+        <div
+          id="node-END"
+          class="
+            graph-node
+            z-10
+            bg-slate-800
+            border
+            border-slate-700
+            text-slate-300
+            px-4
+            py-1.5
+            rounded-full
+            text-xs
+            font-mono
+          "
+        >
+          __END__
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ========================================================
+         CONTROLS
+    ========================================================= -->
+
+    <div
+      class="
+        p-3
+        border-t
+        border-dark-border
+        bg-slate-900/60
+        flex
+        flex-col
+        gap-2
+        shrink-0
+      "
+    >
+
+      <div class="flex items-center justify-between">
+
+
+        <!-- Playback -->
+
+        <div class="flex items-center gap-1">
+
+          <button
+            id="ctrl-run"
+            class="
+              p-1.5
+              bg-brand-600
+              hover:bg-brand-500
+              text-white
+              rounded
+            "
+            title="Resume"
+          >
+
+            <i
+              data-lucide="play"
+              class="w-3.5 h-3.5"
+            ></i>
+
+          </button>
+
+
+          <button
+            id="ctrl-pause"
+            class="
+              p-1.5
+              bg-slate-800
+              hover:bg-slate-700
+              text-slate-300
+              rounded
+            "
+            title="Pause"
+          >
+
+            <i
+              data-lucide="pause"
+              class="w-3.5 h-3.5"
+            ></i>
+
+          </button>
+
+
+          <button
+            id="ctrl-step"
+            class="
+              p-1.5
+              bg-slate-800
+              hover:bg-slate-700
+              text-slate-300
+              rounded
+            "
+            title="Next Step"
+          >
+
+            <i
+              data-lucide="skip-forward"
+              class="w-3.5 h-3.5"
+            ></i>
+
+          </button>
+
+
+          <button
+            id="ctrl-clear"
+            class="
+              p-1.5
+              bg-slate-800
+              hover:bg-slate-700
+              text-slate-300
+              rounded
+            "
+            title="Clear execution"
+          >
+
+            <i
+              data-lucide="rotate-ccw"
+              class="w-3.5 h-3.5"
+            ></i>
+
+          </button>
+
+        </div>
+
+
+        <!-- Speed -->
+
+        <div
+          class="
+            flex
+            items-center
+            gap-2
+            text-xs
+            text-slate-400
+          "
+        >
+
+          <span>
+            Speed:
+          </span>
+
+          <select
+            id="speed-select"
+            class="
+              bg-dark-bg
+              border
+              border-slate-700
+              rounded
+              px-2
+              py-1
+              text-slate-200
+              text-xs
+              focus:outline-none
+            "
+          >
+
+            <option value="1500">
+              Slow
+            </option>
+
+            <option value="800" selected>
+              Normal
+            </option>
+
+            <option value="300">
+              Fast
+            </option>
+
+            <option value="0">
+              Instant
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
+
+
+
+<!-- ============================================================
+     STATE INSPECTOR
+============================================================= -->
+
+<div
+  id="inspector-modal"
+  class="
+    fixed
+    inset-0
+    bg-black/70
+    backdrop-blur-sm
+    z-50
+    flex
+    items-center
+    justify-center
+    p-4
+    hidden
+  "
+>
+
+  <div
+    class="
+      bg-dark-card
+      border
+      border-dark-border
+      rounded-xl
+      w-full
+      max-w-2xl
+      max-h-[80vh]
+      flex
+      flex-col
+      shadow-2xl
+    "
+  >
+
+
+    <!-- Modal Header -->
+
+    <div
+      class="
+        p-4
+        border-b
+        border-dark-border
+        flex
+        items-center
+        justify-between
+      "
+    >
+
+      <div class="flex items-center gap-2">
+
+        <i
+          data-lucide="file-json"
+          class="w-5 h-5 text-brand-400"
+        ></i>
+
+        <h3
+          id="modal-title"
+          class="
+            text-sm
+            font-semibold
+            text-slate-200
+          "
+        >
+          State Inspector
+        </h3>
+
+      </div>
+
+
+      <button
+        id="close-modal"
+        class="
+          p-1
+          hover:bg-slate-800
+          rounded
+          text-slate-400
+          hover:text-slate-200
+        "
+      >
+
+        <i
+          data-lucide="x"
+          class="w-5 h-5"
+        ></i>
+
+      </button>
+
+    </div>
+
+
+    <!-- JSON -->
+
+    <div
+      class="
+        p-4
+        overflow-y-auto
+        flex-1
+        font-mono
+        text-xs
+        bg-slate-950
+        text-slate-300
+      "
+    >
+
+      <pre
+        id="modal-json-content"
+        class="whitespace-pre-wrap"
+      ></pre>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================= -->
+
+<script>
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  /* ==========================================================
+     INITIALIZE ICONS
+  ========================================================== */
+
+  lucide.createIcons();
+
+
+  /* ==========================================================
+     APPLICATION STATE
+  ========================================================== */
+
+  const state = {
+
+    isExecuting: false,
+
+    isPaused: false,
+
+    speed: 800,
+
+    explainMode: true,
+
+    currentView: 'timeline',
+
+    events: [],
+
+    eventBuffer: [],
+
+    activeNode: null,
+
+    abortController: null,
+
+    streamFinished: false
+
+  };
+
+
+  /* ==========================================================
+     DOM
+  ========================================================== */
+
+  const elements = {
+
+    chatMessages:
+      document.getElementById('chat-messages'),
+
+    chatForm:
+      document.getElementById('chat-form'),
+
+    chatInput:
+      document.getElementById('chat-input'),
+
+    sendBtn:
+      document.getElementById('send-btn'),
+
+    backstageSection:
+      document.getElementById('backstage-section'),
+
+    toggleBackstageBtn:
+      document.getElementById('toggle-backstage-btn'),
+
+    timelineEvents:
+      document.getElementById('timeline-events'),
+
+    statusBadge:
+      document.getElementById('status-badge'),
+
+    viewTimelineBtn:
+      document.getElementById('view-timeline-btn'),
+
+    viewGraphBtn:
+      document.getElementById('view-graph-btn'),
+
+    timelineView:
+      document.getElementById('timeline-view'),
+
+    graphView:
+      document.getElementById('graph-view'),
+
+    eduToggle:
+      document.getElementById('edu-toggle'),
+
+    speedSelect:
+      document.getElementById('speed-select'),
+
+    ctrlRun:
+      document.getElementById('ctrl-run'),
+
+    ctrlPause:
+      document.getElementById('ctrl-pause'),
+
+    ctrlStep:
+      document.getElementById('ctrl-step'),
+
+    ctrlClear:
+      document.getElementById('ctrl-clear'),
+
+    inspectorModal:
+      document.getElementById('inspector-modal'),
+
+    modalTitle:
+      document.getElementById('modal-title'),
+
+    modalJsonContent:
+      document.getElementById('modal-json-content'),
+
+    closeModal:
+      document.getElementById('close-modal'),
+
+    graphCanvas:
+      document.getElementById('graph-canvas')
+
+  };
+
+
+  /* ==========================================================
+     BACKSTAGE TOGGLE
+  ========================================================== */
+
+  elements.toggleBackstageBtn.addEventListener(
+    'click',
+    () => {
+
+      elements.backstageSection
+        .classList
+        .toggle('translate-x-full');
+
+    }
+  );
+
+
+  /* ==========================================================
+     VIEW MODE
+  ========================================================== */
+
+  elements.viewTimelineBtn.addEventListener(
+    'click',
+    () => setViewMode('timeline')
+  );
+
+  elements.viewGraphBtn.addEventListener(
+    'click',
+    () => setViewMode('graph')
+  );
+
+
+  function setViewMode(mode) {
+
+    state.currentView = mode;
+
+    if (mode === 'timeline') {
+
+      elements.timelineView
+        .classList
+        .remove('hidden');
+
+      elements.graphView
+        .classList
+        .add('hidden');
+
+      elements.viewTimelineBtn.className =
+        'px-2.5 py-1 rounded-md text-xs font-medium bg-brand-600 text-white shadow-sm transition';
+
+      elements.viewGraphBtn.className =
+        'px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+
+    }
+
+    else {
+
+      elements.timelineView
+        .classList
+        .add('hidden');
+
+      elements.graphView
+        .classList
+        .remove('hidden');
+
+      elements.viewGraphBtn.className =
+        'px-2.5 py-1 rounded-md text-xs font-medium bg-brand-600 text-white shadow-sm transition';
+
+      elements.viewTimelineBtn.className =
+        'px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+
+      requestAnimationFrame(drawGraph);
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     EDUCATIONAL MODE
+  ========================================================== */
+
+  elements.eduToggle.addEventListener(
+    'change',
+    event => {
+
+      state.explainMode =
+        event.target.checked;
+
+      document
+        .querySelectorAll('.edu-explanation')
+        .forEach(element => {
+
+          element.style.display =
+            state.explainMode
+              ? 'flex'
+              : 'none';
+
+        });
+
+    }
+  );
+
+
+  /* ==========================================================
+     SPEED
+  ========================================================== */
+
+  elements.speedSelect.addEventListener(
+    'change',
+    event => {
+
+      state.speed =
+        Number(event.target.value);
+
+    }
+  );
+
+
+  /* ==========================================================
+     MODAL
+  ========================================================== */
+
+  elements.closeModal.addEventListener(
+    'click',
+    closeInspector
+  );
+
+
+  elements.inspectorModal.addEventListener(
+    'click',
+    event => {
+
+      if (
+        event.target ===
+        elements.inspectorModal
+      ) {
+
+        closeInspector();
+
+      }
+
+    }
+  );
+
+
+  document.addEventListener(
+    'keydown',
+    event => {
+
+      if (event.key === 'Escape') {
+
+        closeInspector();
+
+      }
+
+    }
+  );
+
+
+  function closeInspector() {
+
+    elements.inspectorModal
+      .classList
+      .add('hidden');
+
+  }
+
+
+  /* ==========================================================
+     PLAYBACK CONTROLS
+  ========================================================== */
+
+  elements.ctrlPause.addEventListener(
+    'click',
+    () => {
+
+      if (!state.isExecuting) return;
+
+      state.isPaused = true;
+
+      updateStatusBadge();
+
+    }
+  );
+
+
+  elements.ctrlRun.addEventListener(
+    'click',
+    async () => {
+
+      if (!state.isExecuting) return;
+
+      state.isPaused = false;
+
+      updateStatusBadge();
+
+      await drainEventBuffer();
+
+    }
+  );
+
+
+  elements.ctrlStep.addEventListener(
+    'click',
+    async () => {
+
+      if (
+        !state.isPaused ||
+        state.eventBuffer.length === 0
+      ) {
+        return;
+      }
+
+      const event =
+        state.eventBuffer.shift();
+
+      await processSingleEvent(event);
+
+    }
+  );
+
+
+  elements.ctrlClear.addEventListener(
+    'click',
+    clearExecution
+  );
+
+
+  function clearExecution() {
+
+    if (state.abortController) {
+
+      state.abortController.abort();
+
+      state.abortController = null;
+
+    }
+
+    state.isExecuting = false;
+
+    state.isPaused = false;
+
+    state.events = [];
+
+    state.eventBuffer = [];
+
+    state.activeNode = null;
+
+    state.streamFinished = false;
+
+    elements.timelineEvents.innerHTML = `
+      <div
+        class="
+          text-center
+          py-12
+          text-slate-500
+          text-xs
+          italic
+        "
+      >
+        Send a message to visualize the
+        LangGraph execution flow live.
+      </div>
+    `;
+
+    resetGraph();
+
+    updateStatusBadge();
+
+    setInputState(false);
+
+  }
+
+
+  /* ==========================================================
+     CHAT
+  ========================================================== */
+
+  elements.chatForm.addEventListener(
+    'submit',
+    event => {
+
+      event.preventDefault();
+
+      handleUserSubmit();
+
+    }
+  );
+
+
+  window.sendQuickPrompt =
+    function(text) {
+
+      elements.chatInput.value = text;
+
+      handleUserSubmit();
+
+    };
+
+
+  async function handleUserSubmit() {
+
+    const query =
+      elements.chatInput.value.trim();
+
+
+    if (
+      !query ||
+      state.isExecuting
+    ) {
+      return;
+    }
+
+
+    appendChatMessage(
+      'user',
+      escapeHtml(query)
+    );
+
+
+    elements.chatInput.value = '';
+
+
+    resetExecutionUI();
+
+
+    state.isExecuting = true;
+
+    state.isPaused = false;
+
+    state.streamFinished = false;
+
+    state.abortController =
+      new AbortController();
+
+
+    setInputState(true);
+
+    updateStatusBadge();
+
+
+    try {
+
+      const response =
+        await fetch(
+          '/api/chat/stream',
+          {
+            method: 'POST',
+
+            headers: {
+              'Content-Type':
+                'application/json',
+
+              'Accept':
+                'text/event-stream'
+            },
+
+            body: JSON.stringify({
+              message: query
+            }),
+
+            signal:
+              state.abortController.signal
+          }
+        );
+
+
+      if (!response.ok) {
+
+          throw new Error(
+          `Server returned HTTP ${response.status}`
+        );
+
+      }
+
+
+      if (!response.body) {
+
+        throw new Error(
+          'Streaming is not supported by this browser.'
+        );
+
+      }
+
+
+      await consumeSSE(
+        response.body
+      );
+
+    }
+
+
+    catch (error) {
+
+      if (
+        error.name ===
+        'AbortError'
+      ) {
+
+        return;
+
+      }
+
+
+      console.error(
+        'Execution error:',
+        error
+      );
+
+
+      renderTimelineCard({
+
+        type: 'error',
+
+        node: 'END',
+
+        label: 'Execution Error',
+
+        description:
+          error.message ||
+          'Failed to connect to backend.',
+
+        explanation:
+          'Check that the FastAPI server is running and /api/chat/stream is available.'
+
+      });
+
+    }
+
+
+    finally {
+
+      state.streamFinished = true;
+
+      await drainEventBuffer();
+
+      state.isExecuting = false;
+
+      state.isPaused = false;
+
+      state.abortController = null;
+
+      setInputState(false);
+
+      updateStatusBadge();
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     SSE CONSUMER
+  ========================================================== */
+
+  async function consumeSSE(stream) {
+
+    const reader =
+      stream.getReader();
+
+
+    const decoder =
+      new TextDecoder('utf-8');
+
+
+    let buffer = '';
+
+
+    while (true) {
+
+      const {
+        value,
+        done
+      } = await reader.read();
+
+
+      if (done) {
+        break;
+      }
+
+
+      buffer +=
+        decoder.decode(
+          value,
+          {
+            stream: true
+          }
+        );
+
+
+      const chunks =
+        buffer.split('\n\n');
+
+
+      buffer =
+        chunks.pop() || '';
+
+
+      for (
+        const chunk of chunks
+      ) {
+
+        const event =
+          parseSSEChunk(chunk);
+
+
+        if (!event) {
+          continue;
+        }
+
+
+        if (state.isPaused) {
+
+          state.eventBuffer.push(event);
+
+        }
+
+        else {
+
+          await processSingleEvent(
+            event
+          );
+
+
+          if (state.speed > 0) {
+
+            await sleep(
+              state.speed
+            );
+
+          }
+
+        }
+
+      }
+
+    }
+
+
+    /*
+      Handle final incomplete buffer
+    */
+
+    if (buffer.trim()) {
+
+      const event =
+        parseSSEChunk(buffer);
+
+
+      if (event) {
+
+        if (state.isPaused) {
+
+          state.eventBuffer.push(event);
+
+        }
+
+        else {
+
+          await processSingleEvent(
+            event
+          );
+
+        }
+
+      }
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     SSE PARSER
+  ========================================================== */
+
+  function parseSSEChunk(chunk) {
+
+    const lines =
+      chunk.split('\n');
+
+
+    const dataLines =
+      lines
+        .filter(
+          line =>
+            line.startsWith('data:')
+        )
+        .map(
+          line =>
+            line.replace(
+              /^data:\s?/,
+              ''
+            )
+        );
+
+
+    if (!dataLines.length) {
+      return null;
+    }
+
+
+    const rawData =
+      dataLines.join('\n').trim();
+
+
+    if (
+      !rawData ||
+      rawData === '[DONE]'
+    ) {
+      return null;
+    }
+
+
+    try {
+
+      return JSON.parse(rawData);
+
+    }
+
+    catch (error) {
+
+      console.error(
+        'Invalid SSE JSON:',
+        rawData
+      );
+
+      return {
+
+        type: 'error',
+
+        node: 'END',
+
+        label: 'Invalid Event',
+
+        description:
+          'Backend sent invalid JSON.',
+
+        raw: rawData
+
+      };
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     EVENT PROCESSOR
+  ========================================================== */
+
+  async function processSingleEvent(event) {
+
+    if (!event) return;
+
+
+    state.events.push(event);
+
+
+    renderTimelineCard(
+      event
+    );
+
+
+    if (event.node) {
+
+      highlightGraphNode(
+        event.node
+      );
+
+    }
+
+
+    if (
+      event.type ===
+        'final_response' &&
+      event.response
+    ) {
+
+      appendChatMessage(
+        'assistant',
+        formatAssistantText(
+          event.response
+        )
+      );
+
+    }
+
+
+    /*
+      Optional backend event:
+      execution_completed
+    */
+
+    if (
+      event.type ===
+      'execution_completed'
+    ) {
+
+      state.streamFinished = true;
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     PAUSE BUFFER
+  ========================================================== */
+
+  async function drainEventBuffer() {
+
+    while (
+      state.eventBuffer.length > 0 &&
+      !state.isPaused
+    ) {
+
+      const event =
+        state.eventBuffer.shift();
+
+
+      await processSingleEvent(
+        event
+      );
+
+
+      if (state.speed > 0) {
+
+        await sleep(
+          state.speed
+        );
+
+      }
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     RESET EXECUTION UI
+  ========================================================== */
+
+  function resetExecutionUI() {
+
+    state.events = [];
+
+    state.eventBuffer = [];
+
+    state.activeNode = null;
+
+    elements.timelineEvents.innerHTML = '';
+
+    resetGraph();
+
+  }
+
+
+  /* ==========================================================
+     INPUT STATE
+  ========================================================== */
+
+  function setInputState(disabled) {
+
+    elements.chatInput.disabled =
+      disabled;
+
+    elements.sendBtn.disabled =
+      disabled;
+
+    elements.sendBtn.classList.toggle(
+      'opacity-50',
+      disabled
+    );
+
+  }
+
+
+  /* ==========================================================
+     CHAT MESSAGE
+  ========================================================== */
+
+  function appendChatMessage(
+    role,
+    content
+  ) {
+
+    const isUser =
+      role === 'user';
+
+
+    const msg =
+      document.createElement('div');
+
+
+    msg.className =
+      `flex items-start gap-3 max-w-2xl ${
+        isUser
+          ? 'ml-auto flex-row-reverse'
+          : ''
+      }`;
+
+
+    const avatar =
+      isUser
+
+        ? `
+          <div
+            class="
+              w-8
+              h-8
+              rounded-lg
+              bg-slate-700
+              border
+              border-slate-600
+              flex
+              items-center
+              justify-center
+              text-slate-200
+              shrink-0
+            "
+          >
+            <i
+              data-lucide="user"
+              class="w-4 h-4"
+            ></i>
+          </div>
+        `
+
+        : `
+          <div
+            class="
+              w-8
+              h-8
+              rounded-lg
+              bg-brand-600/20
+              border
+              border-brand-500/30
+              flex
+              items-center
+              justify-center
+              text-brand-400
+              shrink-0
+            "
+          >
+            <i
+              data-lucide="bot"
+              class="w-4 h-4"
+            ></i>
+          </div>
+        `;
+
+
+    const bubbleClass =
+      isUser
+
+        ? `
+          bg-brand-600
+          text-white
+          rounded-2xl
+          rounded-tr-none
+          p-4
+          text-sm
+          shadow-sm
+        `
+
+        : `
+          bg-dark-card
+          border
+          border-dark-border
+          rounded-2xl
+          rounded-tl-none
+          p-4
+          text-sm
+          text-slate-300
+          shadow-sm
+          leading-relaxed
+        `;
+
+
+    msg.innerHTML = `
+      ${avatar}
+
+      <div class="${bubbleClass}">
+        ${content}
+      </div>
+    `;
+
+
+    elements.chatMessages.appendChild(
+      msg
+    );
+
+
+    elements.chatMessages.scrollTop =
+      elements.chatMessages.scrollHeight;
+
+
+    lucide.createIcons();
+
+  }
+
+
+  /* ==========================================================
+     TIMELINE
+  ========================================================== */
+
+  function renderTimelineCard(event) {
+
+    const card =
+      document.createElement('div');
+
+
+    card.className =
+      `
+        timeline-card
+        bg-dark-bg
+        border
+        border-dark-border
+        rounded-xl
+        p-3.5
+        shadow-md
+        relative
+        transition-all
+        duration-300
+        hover:border-slate-600
+        cursor-pointer
+      `;
+
+
+    let icon = 'activity';
+
+    let iconColor =
+      'text-brand-400';
+
+    let detailsHtml = '';
+
+
+    switch (event.type) {
+
+      case 'agent_start':
+
+        icon = 'bot';
+
+        iconColor =
+          'text-brand-400';
+
+        break;
+
+
+      case 'decision':
+
+        icon = 'git-branch';
+
+        iconColor =
+          'text-amber-400';
+
+        break;
+
+
+      case 'tool_call':
+
+        icon = 'wrench';
+
+        iconColor =
+          'text-purple-400';
+
+
+        detailsHtml = `
+          <div
+            class="
+              mt-2
+              bg-slate-950
+              border
+              border-slate-800
+              rounded-lg
+              p-2.5
+              font-mono
+              text-[11px]
+            "
+          >
+
+            <div
+              class="
+                text-slate-400
+                mb-1
+                flex
+                items-center
+                justify-between
+              "
+            >
+
+              <span>
+                Arguments
+              </span>
+
+              ${
+                event.executionTime
+                  ? `
+                    <span
+                      class="
+                        text-slate-500
+                        text-[10px]
+                      "
+                    >
+                      ${escapeHtml(
+                        String(
+                          event.executionTime
+                        )
+                      )}
+                    </span>
+                  `
+                  : ''
+              }
+
+            </div>
+
+            <pre
+              class="
+                text-slate-200
+                whitespace-pre-wrap
+              "
+            >${formatJsonSyntax(
+              event.args || {}
+            )}</pre>
+
+          </div>
+        `;
+
+        break;
+
+
+      case 'tool_result':
+
+        icon =
+          'check-circle-2';
+
+        iconColor =
+          'text-emerald-400';
+
+
+        detailsHtml = `
+          <div
+            class="
+              mt-2
+              bg-slate-950
+              border
+              border-slate-800
+              rounded-lg
+              p-2.5
+              font-mono
+              text-[11px]
+            "
+          >
+
+            <div
+              class="
+                text-emerald-400
+                mb-1
+              "
+            >
+              Tool Result
+            </div>
+
+            <pre
+              class="
+                text-slate-200
+                whitespace-pre-wrap
+              "
+            >${formatJsonSyntax(
+              event.result || {}
+            )}</pre>
+
+          </div>
+        `;
+
+        break;
+
+
+      case 'final_response':
+
+        icon = 'flag';
+
+        iconColor =
+          'text-emerald-400';
+
+        break;
+
+
+      case 'error':
+
+        icon =
+          'alert-triangle';
+
+        iconColor =
+          'text-rose-400';
+
+        break;
+
+
+      default:
+
+        icon =
+          'activity';
+
+        break;
+
+    }
+
+
+    const time =
+      new Date()
+        .toLocaleTimeString();
+
+
+    card.innerHTML = `
+
+      <div
+        class="
+          flex
+          items-start
+          justify-between
+        "
+      >
+
+        <div
+          class="
+            flex
+            items-center
+            space-x-2.5
+          "
+        >
+
+          <div
+            class="
+              p-1.5
+              rounded-lg
+              bg-slate-800
+              ${iconColor}
+            "
+          >
+
+            <i
+              data-lucide="${icon}"
+              class="w-4 h-4"
+            ></i>
+
+          </div>
+
+
+          <div>
+
+            <h4
+              class="
+                text-xs
+                font-semibold
+                text-slate-200
+              "
+            >
+              ${escapeHtml(
+                event.label ||
+                'Execution Event'
+              )}
+            </h4>
+
+
+            ${
+              event.description
+                ? `
+                  <p
+                    class="
+                      text-[11px]
+                      text-slate-400
+                      mt-0.5
+                    "
+                  >
+                    ${escapeHtml(
+                      String(
+                        event.description
+                      )
+                    )}
+                  </p>
+                `
+                : ''
+            }
+
+          </div>
+
+        </div>
+
+
+        <span
+          class="
+            text-[10px]
+            font-mono
+            text-slate-500
+          "
+        >
+          ${time}
+        </span>
+
+      </div>
+
+
+      ${detailsHtml}
+
+
+      ${
+        state.explainMode &&
+        event.explanation
+
+          ? `
+            <div
+              class="
+                edu-explanation
+                mt-2
+                pt-2
+                border-t
+                border-slate-800/60
+                text-[11px]
+                text-brand-300/80
+                flex
+                items-start
+                gap-1.5
+                italic
+              "
+            >
+
+              <i
+                data-lucide="info"
+                class="
+                  w-3.5
+                  h-3.5
+                  shrink-0
+                  mt-0.5
+                "
+              ></i>
+
+              <span>
+                ${escapeHtml(
+                  String(
+                    event.explanation
+                  )
+                )}
+              </span>
+
+            </div>
+          `
+
+          : ''
+      }
+
+    `;
+
+
+    card.addEventListener(
+      'click',
+      () => openInspector(event)
+    );
+
+
+    elements.timelineEvents.appendChild(
+      card
+    );
+
+
+    elements.timelineEvents.scrollTop =
+      elements.timelineEvents.scrollHeight;
+
+
+    lucide.createIcons();
+
+  }
+
+
+  /* ==========================================================
+     STATE INSPECTOR
+  ========================================================== */
+
+  function openInspector(event) {
+
+    elements.modalTitle.textContent =
+      `Inspector: ${
+        event.label ||
+        'Node Event'
+      }`;
+
+
+    elements.modalJsonContent.innerHTML =
+      formatJsonSyntax(event);
+
+
+    elements.inspectorModal
+      .classList
+      .remove('hidden');
+
+  }
+
+
+  /* ==========================================================
+     GRAPH
+  ========================================================== */
+
+  function highlightGraphNode(nodeId) {
+
+    const nodes = [
+      'START',
+      'AGENT',
+      'DECISION',
+      'TOOL',
+      'END'
+    ];
+
+
+    nodes.forEach(node => {
+
+      const element =
+        document.getElementById(
+          `node-${node}`
+        );
+
+
+      if (!element) return;
+
+
+      element.classList.remove(
+        'active'
+      );
+
+
+      if (node === nodeId) {
+
+        element.classList.add(
+          'active'
+        );
+
+        state.activeNode =
+          node;
+
+      }
+
+    });
+
+
+    drawGraph();
+
+  }
+
+
+  function resetGraph() {
+
+    const nodes = [
+      'START',
+      'AGENT',
+      'DECISION',
+      'TOOL',
+      'END'
+    ];
+
+
+    nodes.forEach(node => {
+
+      const element =
+        document.getElementById(
+          `node-${node}`
+        );
+
+
+      if (!element) return;
+
+
+      element.classList.remove(
+        'active',
+        'completed'
+      );
+
+    });
+
+
+    state.activeNode = null;
+
+
+    requestAnimationFrame(
+      drawGraph
+    );
+
+  }
+
+
+  /* ==========================================================
+     GRAPH CANVAS
+  ========================================================== */
+
+  function drawGraph() {
+
+    if (
+      elements.graphView.classList.contains(
+        'hidden'
+      )
+    ) {
+      return;
+    }
+
+
+    const canvas =
+      elements.graphCanvas;
+
+
+    const container =
+      elements.graphView;
+
+
+    const rect =
+      container.getBoundingClientRect();
+
+
+    if (
+      rect.width === 0 ||
+      rect.height === 0
+    ) {
+      return;
+    }
+
+
+    const dpr =
+      window.devicePixelRatio || 1;
+
+
+    canvas.width =
+      rect.width * dpr;
+
+
+    canvas.height =
+      rect.height * dpr;
+
+
+    canvas.style.width =
+      `${rect.width}px`;
+
+
+    canvas.style.height =
+      `${rect.height}px`;
+
+
+    const ctx =
+      canvas.getContext('2d');
+
+
+    ctx.setTransform(
+      dpr,
+      0,
+      0,
+      dpr,
+      0,
+      0
+    );
+
+
+    ctx.clearRect(
+      0,
+      0,
+      rect.width,
+      rect.height
+    );
+
+
+    const connections = [
+
+      ['START', 'AGENT'],
+
+      ['AGENT', 'DECISION'],
+
+      ['DECISION', 'TOOL'],
+
+      ['TOOL', 'AGENT'],
+
+      ['AGENT', 'END']
+
+    ];
+
+
+    connections.forEach(
+      ([from, to]) => {
+
+        const fromEl =
+          document.getElementById(
+            `node-${from}`
+          );
+
+
+        const toEl =
+          document.getElementById(
+            `node-${to}`
+          );
+
+
+        if (
+          !fromEl ||
+          !toEl
+        ) {
+          return;
+        }
+
+
+        const fromRect =
+          fromEl.getBoundingClientRect();
+
+
+        const toRect =
+          toEl.getBoundingClientRect();
+
+
+        const containerRect =
+          container.getBoundingClientRect();
+
+
+        const x1 =
+          fromRect.left +
+          fromRect.width / 2 -
+          containerRect.left;
+
+
+        const y1 =
+          fromRect.top +
+          fromRect.height / 2 -
+          containerRect.top;
+
+
+        const x2 =
+          toRect.left +
+          toRect.width / 2 -
+          containerRect.left;
+
+
+        const y2 =
+          toRect.top +
+          toRect.height / 2 -
+          containerRect.top;
+
+
+        const isActive =
+          state.activeNode === from ||
+          state.activeNode === to;
+
+
+        ctx.beginPath();
+
+
+        ctx.moveTo(
+          x1,
+          y1
+        );
+
+
+        const middleY =
+          (y1 + y2) / 2;
+
+
+        ctx.bezierCurveTo(
+          x1,
+          middleY,
+          x2,
+          middleY,
+          x2,
+          y2
+        );
+
+
+        ctx.strokeStyle =
+          isActive
+            ? '#3b82f6'
+            : '#334155';
+
+
+        ctx.lineWidth =
+          isActive
+            ? 2.5
+            : 1.5;
+
+
+        ctx.setLineDash(
+          isActive
+            ? []
+            : [5, 5]
+        );
+
+
+        ctx.stroke();
+
+
+        ctx.setLineDash([]);
+
+
+        /*
+          Arrow head
+        */
+
+        const angle =
+          Math.atan2(
+            y2 - middleY,
+            x2 - x2
+          );
+
+
+        const arrowSize = 5;
+
+
+        ctx.beginPath();
+
+
+        ctx.moveTo(
+          x2,
+          y2
+        );
+
+
+        ctx.lineTo(
+          x2 - arrowSize,
+          y2 - arrowSize
+        );
+
+
+        ctx.lineTo(
+          x2 + arrowSize,
+          y2 - arrowSize
+        );
+
+
+        ctx.closePath();
+
+
+        ctx.fillStyle =
+          isActive
+            ? '#3b82f6'
+            : '#334155';
+
+
+        ctx.fill();
+
+      }
+    );
+
+  }
+
+
+  window.addEventListener(
+    'resize',
+    () => {
+
+      if (
+        state.currentView ===
+        'graph'
+      ) {
+
+        drawGraph();
+
+      }
+
+    }
+  );
+
+
+  /* ==========================================================
+     STATUS
+  ========================================================== */
+
+  function updateStatusBadge() {
+
+    if (state.isPaused) {
+
+      elements.statusBadge.className =
+        `
+          flex
+          items-center
+          gap-1.5
+          px-2
+          py-0.5
+          rounded-full
+          text-[11px]
+          font-medium
+          bg-amber-500/20
+          text-amber-400
+          border
+          border-amber-500/30
+        `;
+
+
+      elements.statusBadge.innerHTML =
+        `
+          <span
+            class="
+              w-1.5
+              h-1.5
+              rounded-full
+              bg-amber-400
+            "
+          ></span>
+
+          <span>
+            Paused
+          </span>
+        `;
+
+
+      return;
+
+    }
+
+
+    if (state.isExecuting) {
+
+      elements.statusBadge.className =
+        `
+          flex
+          items-center
+          gap-1.5
+          px-2
+          py-0.5
+          rounded-full
+          text-[11px]
+          font-medium
+          bg-brand-500/20
+          text-brand-400
+          border
+          border-brand-500/30
+        `;
+
+
+      elements.statusBadge.innerHTML =
+        `
+          <span
+            class="
+              w-1.5
+              h-1.5
+              rounded-full
+              bg-brand-400
+              animate-pulse
+            "
+          ></span>
+
+          <span>
+            Agent running
+          </span>
+        `;
+
+
+      return;
+
+    }
+
+
+    if (state.events.length > 0) {
+
+      elements.statusBadge.className =
+        `
+          flex
+          items-center
+          gap-1.5
+          px-2
+          py-0.5
+          rounded-full
+          text-[11px]
+          font-medium
+          bg-emerald-500/20
+          text-emerald-400
+          border
+          border-emerald-500/30
+        `;
+
+
+      elements.statusBadge.innerHTML =
+        `
+          <span
+            class="
+              w-1.5
+              h-1.5
+              rounded-full
+              bg-emerald-400
+            "
+          ></span>
+
+          <span>
+            ✓ Completed
+          </span>
+        `;
+
+      return;
+
+    }
+
+
+    elements.statusBadge.className =
+      `
+        flex
+        items-center
+        gap-1.5
+        px-2
+        py-0.5
+        rounded-full
+        text-[11px]
+        font-medium
+        bg-slate-800
+        text-slate-400
+        border
+        border-slate-700
+      `;
+
+
+    elements.statusBadge.innerHTML =
+      `
+        <span
+          class="
+            w-1.5
+            h-1.5
+            rounded-full
+            bg-slate-500
+          "
+        ></span>
+
+        <span>
+          Idle
+        </span>
+      `;
+
+  }
+
+
+  /* ==========================================================
+     JSON FORMATTER
+  ========================================================== */
+
+  function formatJsonSyntax(obj) {
+
+    let json;
+
+
+    try {
+
+      json =
+        JSON.stringify(
+          obj,
+          null,
+          2
+        );
+
+    }
+
+    catch {
+
+      json =
+        String(obj);
+
+    }
+
+
+    const escaped =
+      escapeHtml(json);
+
+
+    return escaped.replace(
+      /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+
+      match => {
+
+        let cls =
+          'json-number';
+
+
+        if (
+          /^"/.test(match)
+        ) {
+
+          if (
+            /:$/.test(match)
+          ) {
+
+            cls =
+              'json-key';
+
+          }
+
+          else {
+
+            cls =
+              'json-string';
+
+          }
+
+        }
+
+        else if (
+          /true|false/.test(match)
+        ) {
+
+          cls =
+            'json-boolean';
+
+        }
+
+        else if (
+          /null/.test(match)
+        ) {
+
+          cls =
+            'json-null';
+
+        }
+
+
+        return `
+          <span class="${cls}">
+            ${match}
+          </span>
+        `;
+
+      }
+
+    );
+
+  }
+
+
+  /* ==========================================================
+     TEXT HELPERS
+  ========================================================== */
+
+  function escapeHtml(value) {
+
+    return String(value)
+      .replace(
+        /&/g,
+        '&amp;'
+      )
+      .replace(
+        /</g,
+        '&lt;'
+      )
+      .replace(
+        />/g,
+        '&gt;'
+      )
+      .replace(
+        /"/g,
+        '&quot;'
+      )
+      .replace(
+        /'/g,
+        '&#039;'
+      );
+
+  }
+
+
+  function formatAssistantText(text) {
+
+    const safe =
+      escapeHtml(text);
+
+
+    return safe
+      .replace(
+        /\*\*(.*?)\*\*/g,
+        '<strong>$1</strong>'
+      )
+      .replace(
+        /\n/g,
+        '<br>'
+      );
+
+  }
+
+
+  function sleep(ms) {
+
+    return new Promise(
+      resolve =>
+        setTimeout(
+          resolve,
+          ms
+        )
+    );
+
+  }
+
+
+  /* ==========================================================
+     INITIAL GRAPH
+  ========================================================== */
+
+  updateStatusBadge();
+
+  requestAnimationFrame(
+    drawGraph
+  );
+
+
+  /* ==========================================================
+     OPTIONAL:
+     expose state for debugging
+  ========================================================== */
+
+  window.agentStudio = {
+
+    state,
+
+    clear:
+      clearExecution,
+
+    setView:
+      setViewMode,
+
+    drawGraph
+
+  };
+
+});
+
+</script>
+
+</body>
+</html>
