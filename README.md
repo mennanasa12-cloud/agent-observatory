@@ -12,10 +12,16 @@ Features
 - FastAPI backend with a lightweight frontend UI.
 - Notebook examples demonstrating LangGraph workflows.
 
-Why this belongs on your CV
-- Demonstrates full-stack ML engineering: model orchestration, tooling, and observability.
-- Shows experience with LangGraph, LangChain, FastAPI, and frontend integration.
-- Includes notebooks, reproducible environment, and a deployable local server.
+## Technical Highlights
+
+* Real-time agent execution visualization using Server-Sent Events (SSE).
+* LangGraph-based workflows for agent orchestration and state management.
+* Tool-calling workflows with calculator, weather, stocks, and web search examples.
+* FastAPI backend exposing agent execution and streaming endpoints.
+* Lightweight frontend for interacting with agents and monitoring execution.
+* Jupyter notebooks demonstrating LangGraph workflow patterns.
+* Reproducible local development environment with a Python virtual environment.
+
 
 Quickstart
 
